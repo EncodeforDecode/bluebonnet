@@ -124,7 +124,7 @@ dialog.modal { border: 1px solid var(--line); border-radius: 14px; background: v
 dialog.modal.wide { width: min(52rem, calc(100vw - 2rem)); }
 dialog::backdrop { background: rgba(10, 16, 30, .55); }
 dialog menu { display: flex; justify-content: flex-end; gap: .5rem; padding: 0; margin: 1.1rem 0 0; flex-wrap: wrap; }
-.modal-body { overflow: auto; max-height: calc(100vh - 12rem); }
+.modal-body { overflow: hidden auto; max-height: calc(100vh - 12rem); padding: 2px .5rem 2px 2px; }
 .modal-body .form { display: grid; gap: .7rem; margin: .7rem 0; }
 fieldset.plain { border: 0; padding: 0; margin: 1rem 0 0; } fieldset.plain legend { font-weight: 650; padding: 0; }
 
@@ -237,7 +237,7 @@ table.list tr.held td { background: var(--green-soft); }
 .editor aside h3 { font-size: .76rem; text-transform: uppercase; letter-spacing: .08em; color: var(--dim); margin: 1rem 0 .3rem; }
 .editor aside .field input { width: 100%; }
 ul.zones { list-style: none; padding: 0; margin: 0 0 .5rem; max-height: 44vh; overflow: auto; }
-ul.zones li.pad { padding: .3rem .2rem; }
+ul.zones li.padded { padding: .3rem .2rem; }
 ul.zones li.dim { opacity: .45; }
 ul.zones button { width: 100%; border: 0; background: none; padding: .32rem .45rem; border-radius: 7px; justify-content: flex-start; gap: .5rem; font-weight: 500; }
 ul.zones button:hover { background: var(--raised); }
@@ -386,3 +386,34 @@ dl.help { display: grid; grid-template-columns: max-content 1fr; gap: .2rem 1rem
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 #page-backups { max-width: 64rem; margin: 0 auto; }
+
+/* trunked systems in the editor */
+.sys-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: .9rem 1.2rem; margin-bottom: 1rem; }
+.sys-fields .field input, .sys-form .field input { width: 100%; }
+.field .help { color: var(--dim); font-size: .8rem; line-height: 1.35; }
+.field .msg { font-size: .8rem; } .field .msg:empty { display: none; } .field .msg.bad { color: var(--red); }
+.field input.invalid { border-color: var(--red); background: var(--red-soft); }
+.sys-form { display: grid; gap: .8rem; } .sys-form p { margin: 0; }
+.three-up { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .8rem; }
+.site-offer { border: 1px solid var(--line); border-radius: 10px; padding: .6rem .9rem .8rem; } .site-offer legend { padding: 0 .4rem; }
+.next-steps { margin: 0 0 1.2rem; padding: .7rem .9rem; border-radius: 10px; background: var(--raised); border: 1px solid var(--line); }
+h3.sub { font-size: .76rem; text-transform: uppercase; letter-spacing: .08em; color: var(--dim); }
+table.grid.sites input.short { min-width: 3.4rem; } table.grid.sites input.wide { min-width: 12rem; }
+#systemAdd { margin-top: .3rem; }
+@media (max-width: 760px) { .three-up { grid-template-columns: 1fr; } }
+
+/* talkgroup library, selections */
+.bulk { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; padding: .45rem .7rem; margin: 0 0 .6rem; border-radius: 9px; background: var(--blue-soft); }
+.bulk:empty { display: none; }
+.small-menu > summary { padding: .16rem .55rem; font-size: .84rem; border-radius: 7px; }
+table.grid th.sel, table.grid td.sel { width: 1.8rem; text-align: center; padding-top: .5rem; }
+table.grid th.sel { padding-top: .25rem; cursor: default; }
+table.grid.lib th button.link { font: inherit; color: inherit; text-transform: inherit; letter-spacing: inherit; }
+table.grid td.inzones { padding-top: .45rem; } table.grid td.inzones .tag { margin: 0 .3rem .15rem 0; }
+.lib-tools { margin-bottom: .6rem; }
+ul.zones .sys-name { display: flex; gap: .5rem; align-items: center; padding: .35rem .45rem .1rem; font-weight: 650; }
+ul.zones button.sub { padding-left: 2.9rem; font-size: .92rem; }
+.zone-picks.tall { max-height: 22rem; margin-top: .6rem; }
+ol.guide { max-width: 46rem; color: var(--dim); padding-left: 1.3rem; margin: 0 0 1rem; } ol.guide li { margin: .25rem 0; } ol.guide b { color: var(--fg); }
+.choices.four { grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); }
+textarea { width: 100%; resize: vertical; }
