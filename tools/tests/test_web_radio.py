@@ -7,6 +7,7 @@
 - the simulator running Bluebonnet: detected with its version, a codeplug written and read back, and the
   whole SPI flash read with "spi read" (the simulator's: its store where the radio keeps it)."""
 import json
+import re
 import os
 import shutil
 import subprocess
@@ -107,7 +108,9 @@ class WebRadio(unittest.TestCase):
         self.addCleanup(dev.close)
         b = self.bridge(dev)
         j = run(b, "detect")
-        self.assertEqual((j["kind"], j["version"]), ("bluebonnet", "1.0.0"))
+        with open(os.path.join(ROOT, "core", "app.h")) as f:
+            version = re.search(r'#define FW_VERSION "([^"]+)"', f.read()).group(1)
+        self.assertEqual((j["kind"], j["version"]), ("bluebonnet", version))
         blob = bluebonnet.build_codeplug(os.path.join(ROOT, "codeplug", "default.toml"))[0]
         rcp = os.path.join(self.tmp, "default.rcp")
         with open(rcp, "wb") as f:

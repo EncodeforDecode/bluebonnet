@@ -1,11 +1,16 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* SPDX-FileCopyrightText: 2026 The Bluebonnet authors */
 /* Band scope: a bar graph of signal level around a centre frequency. The receiver sweeps the bins
- * two per pass (radio_probe blocks about 15 ms each), so nothing is heard while it sweeps; side key 2
- * holds the sweep and listens on the marker. Each bar is its own column: no full-screen redraws. */
+ * two per pass (radio_probe waits for the level to settle, about 7 ms each), so nothing is heard while it
+ * sweeps; side key 2 holds the sweep and listens on the marker. A sweep is measured into fresh[] and drawn
+ * when it is complete, all bars at once (drawn one by one as measured, the noise made every bar change on
+ * every pass and the picture crawled across the screen); a bar rises at once to a new signal and falls
+ * half way to a lower reading per sweep, which keeps the noise from flickering. Each bar is its own column:
+ * no full-screen redraws. */
 #include <stdio.h>
 #include <string.h>
 #include "audio.h"
+#include "console.h"
 #include "radio.h"
 #include "ui.h"
 #include "util.h"
@@ -27,7 +32,8 @@ static const char *const span_name[] = { "300 kHz", "600 kHz", "1.2 MHz", "2.4 M
 /* The antenna relay is mechanical and switches at 64 and 840 MHz: a sweep stays inside one of these. */
 static const uint32_t seg[3][2] = { { 18000000u, 64000000u }, { 64000000u, 660000000u }, { 840000000u, 1300000000u } };
 
-static int8_t level[BINS];           /* dBm per bin */
+static int8_t level[BINS];           /* dBm per bin, as drawn */
+static int8_t fresh[BINS];           /* the sweep being measured */
 static uint32_t start_hz;            /* frequency of bin 0 */
 static int step_i, marker, pos;
 static uint8_t mod;
@@ -51,6 +57,7 @@ static void place(uint32_t centre)
     marker = centre <= start_hz ? 0 : (int)((centre - start_hz) / s);
     if (marker >= BINS) marker = BINS - 1;
     memset(level, NONE, sizeof level);
+    memset(fresh, NONE, sizeof fresh);
     pos = 0;
 }
 
@@ -107,6 +114,20 @@ static void softkeys(void)
     ui_softkeys("Tune", held ? "HOLD" : 0, "Exit", false);
 }
 
+/* A whole sweep has been measured: every bar at once. */
+static void commit(void)
+{
+    for (int i = 0; i < BINS; i++) {
+        int now = fresh[i], old = level[i];
+        if (now == NONE) continue;
+        int v = old == NONE || now >= old ? now : old - (old - now + 1) / 2;
+        if (v == old) continue;
+        level[i] = (int8_t)v;
+        draw_bar(i);
+    }
+    draw_level();
+}
+
 static void set_bin(int i, int dbm)
 {
     int8_t v = (int8_t)(dbm < -127 ? NONE : dbm > 0 ? 0 : dbm);
@@ -140,6 +161,8 @@ static void move_marker(int dir)
         int8_t was[BINS];
         memcpy(was, level, sizeof was);
         for (int i = 0; i < BINS; i++) level[i] = i + shift >= 0 && i + shift < BINS ? was[i + shift] : NONE;
+        memset(fresh, NONE, sizeof fresh);
+        pos = 0;
         start_hz = to;
         marker = marker - shift + dir;
         draw_top();
@@ -236,9 +259,12 @@ static void tick(void)
      * row and cannot open the squelch on a bin. */
     int a = pos, b = pos + BINS / 2;
     if (pos & 1) { a = b; b = pos; }
-    set_bin(a, radio_probe(bin_hz(a), mod));
-    set_bin(b, radio_probe(bin_hz(b), mod));
+    int dbm = radio_probe(bin_hz(a), mod);
+    fresh[a] = (int8_t)(dbm < -127 ? NONE : dbm > 0 ? 0 : dbm);
+    dbm = radio_probe(bin_hz(b), mod);
+    fresh[b] = (int8_t)(dbm < -127 ? NONE : dbm > 0 ? 0 : dbm);
     pos = (pos + 1) % (BINS / 2);
+    if (!pos) commit();
 }
 
 static void key(hal_key_t key, key_ev_t ev)
@@ -274,6 +300,19 @@ static void key(hal_key_t key, key_ev_t ev)
         break;
     default: break;
     }
+}
+
+/* Console "scope": the sweep as it stands: where it starts, its step, the marker, and every bin's level in
+ * dBm ("-" for one not measured yet). */
+void ui_scope_print(void)
+{
+    console_printf("ok scope active=%d held=%d start=%lu step=%lu marker=%d settle=%u levels=", active, held, (unsigned long)start_hz,
+                   (unsigned long)steps[step_i], marker, radio_probe_settle_ms);
+    for (int i = 0; i < BINS; i++) {
+        if (level[i] == NONE) console_printf(i ? ",-" : "-");
+        else console_printf(i ? ",%d" : "%d", level[i]);
+    }
+    console_printf("\r\n");
 }
 
 const screen_t scr_scope = { "SCOPE", enter, key, update, tick, leave };

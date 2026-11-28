@@ -53,6 +53,8 @@ void radio_retune(void)
     app.tune_ok = tune(&app.chan_rec);
 }
 
+uint8_t radio_probe_settle_ms = 7;      /* console "scope settle <ms>"; hal_millis() counts whole milliseconds */
+
 int radio_probe(uint32_t hz, uint8_t mod)
 {
     hal_rx_t rx = { hz, 0, mod, 3 };
@@ -65,6 +67,9 @@ int radio_probe(uint32_t hz, uint8_t mod)
     open_n = close_n = 0;
     settle_until = hal_millis() + 250;             /* radio_poll stays out until the caller retunes or stops probing */
     if (!hal_radio_tune(&rx)) return -200;
+    /* The chip's signal level follows a retune only after a few milliseconds: read at once it is still
+     * at the bottom of its scale (on the radio, 2026-11-27: the scope drew no bars at all). */
+    for (uint32_t t0 = hal_millis(); hal_millis() - t0 < radio_probe_settle_ms; ) { }
     return hal_radio_rssi();
 }
 

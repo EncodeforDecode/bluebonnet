@@ -8,7 +8,7 @@
 
 #define FW_NAME    "Bluebonnet"
 #define FW_ID      "bluebonnet"         /* first word of the console's "ping" reply: how the tools know us */
-#define FW_VERSION "1.0.0"
+#define FW_VERSION "1.0.1"
 #define DISCLAIMER_VERSION 1         /* raise it to show the disclaimer again on every radio (ui_disclaimer.c) */
 
 typedef struct {

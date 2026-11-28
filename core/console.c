@@ -8,6 +8,7 @@
 #include "audio.h"
 #include "console.h"
 #include "feature.h"
+#include "radio.h"
 #include "ui.h"
 #include "util.h"
 
@@ -286,6 +287,13 @@ static void run(char *s)
         console_printf("ok\r\n");
     } else if (!strncmp(s, "cp ", 3)) {
         cmd_cp(s + 3);
+    } else if (!strcmp(s, "scope")) {
+        ui_scope_print();
+    } else if (!strncmp(s, "scope settle ", 13)) {     /* scope settle <1-30 ms>: radio_probe's wait after a retune */
+        int ms = atoi(s + 13);
+        if (ms < 1 || ms > 30) { console_printf("err scope settle <1-30>\r\n"); return; }
+        radio_probe_settle_ms = (uint8_t)ms;
+        console_printf("ok scope settle %d\r\n", ms);
     } else if (!strncmp(s, "spi read ", 9)) {
         cmd_spi(s + 9);
     } else if (!hal_console_ext(s)) {

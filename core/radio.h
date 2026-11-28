@@ -15,6 +15,7 @@ void radio_poll(void);          /* main loop */
 void radio_hold(bool on);
 /* Tune briefly to a frequency and return its level in dBm (or -200 if it cannot be tuned). The audio is
  * closed first; call radio_retune() when done to go back to the selected channel. Takes about 15 ms. */
+extern uint8_t radio_probe_settle_ms;          /* how long radio_probe waits for the level after a retune */
 int  radio_probe(uint32_t hz, uint8_t mod);
 
 /* ---- squelch events, for features ---- */

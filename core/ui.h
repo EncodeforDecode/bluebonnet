@@ -78,5 +78,6 @@ bool ui_list_key(ui_list_t *l, hal_key_t key, key_ev_t ev);   /* handles the roc
 
 /* ---- the screens ---- */
 extern const screen_t scr_home, scr_zones, scr_info;
+void ui_scope_print(void);                     /* console "scope" */
 extern const screen_t scr_menu, scr_vfo, scr_scope, scr_recent, scr_gps, scr_tonescan, scr_p25, scr_disclaimer;
 #endif

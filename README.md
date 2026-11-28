@@ -102,7 +102,7 @@ Prefer the command line? The Mac tool does the same (run it with Python 3.11+ an
 
 ```sh
 tools/bluebonnet.py backup my-radio.bin               # stock firmware running
-tools/bluebonnet.py flash bluebonnet-1.0.0.bin        # radio switched on with PTT held
+tools/bluebonnet.py flash bluebonnet-1.0.1.bin        # radio switched on with PTT held
 tools/bluebonnet.py codeplug push my.toml --backup my-radio.bin
 ```
 
