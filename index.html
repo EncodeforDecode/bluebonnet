@@ -1,0 +1,113 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- SPDX-FileCopyrightText: 2026 The Bluebonnet authors -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bluebonnet - programmer for the Radtel RT-880G</title>
+<meta name="description" content="Back up, flash and program a Radtel RT-880G with the Bluebonnet firmware, and watch it work, in your browser.">
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the page</a>
+<header class="top">
+  <a class="brand" href="#setup"><img src="img/icon.svg" alt=""><span>Bluebonnet</span></a>
+  <nav id="tabs" aria-label="Pages">
+    <a href="#setup">Setup</a>
+    <a href="#codeplug">Codeplug</a>
+    <a href="#monitor">Monitor</a>
+    <a href="#backups">Backups</a>
+    <a href="#about">About</a>
+  </nav>
+  <div class="link">
+    <span id="radioState" class="pill" role="status"><i aria-hidden="true"></i><span>Not connected</span></span>
+    <button id="connectBtn" class="primary">Connect</button>
+  </div>
+</header>
+
+<main id="main">
+<!-- ======================================================== setup guide (js/setup.js) -->
+<section id="page-setup" class="page" aria-label="Setup guide">
+  <ol id="stepper" class="stepper" aria-label="Steps"></ol>
+  <div id="stepBody" class="step"></div>
+  <noscript><p class="step">This page needs JavaScript: it talks to the radio from your browser.</p></noscript>
+</section>
+
+<!-- ======================================================== codeplug (js/editor.js) -->
+<section id="page-codeplug" class="page" hidden>
+  <div class="page-head"><h1>Codeplug</h1><p>The radio's zones and channels. Edit here, then write to the radio.</p></div>
+  <div id="cpToolbar" class="toolbar" role="toolbar" aria-label="Codeplug"></div>
+  <div id="cpStatus" class="cp-status" role="status"></div>
+  <div id="cpEmpty"></div>
+  <div id="cpEditor" class="editor" hidden>
+    <aside aria-label="Zones">
+      <label class="field"><span>Unit name (shown at start-up)</span><input id="cpAlias" maxlength="15" autocomplete="off"></label>
+      <h3>Zones</h3>
+      <ul id="zoneList" class="zones"></ul>
+      <div id="zoneAdd"></div>
+      <h3>Trunked systems</h3>
+      <ul id="systemList" class="zones"></ul>
+      <div id="systemAdd"></div>
+    </aside>
+    <div class="zone-edit" id="zoneEdit"></div>
+  </div>
+</section>
+
+<!-- ======================================================== monitor (js/monitor.js) -->
+<section id="page-monitor" class="page" hidden>
+  <h1 class="visually-hidden">Monitor</h1>
+  <div id="monitor"></div>
+</section>
+
+<!-- ======================================================== backups (js/backups.js) -->
+<section id="page-backups" class="page" hidden>
+  <div class="page-head"><h1>Backups</h1></div>
+  <p class="lead">A backup is a complete copy of the radio's 4 MB memory chip: its factory calibration, which is different for
+  every radio, and its stock channels and settings. Each one is saved to your computer as a file; a copy is kept in this
+  browser so that the setup guide can check you have one before it flashes or writes the first codeplug.</p>
+  <div class="panel" id="backupActions"></div>
+  <h2>Backups in this browser</h2>
+  <div class="panel" id="backupList"></div>
+  <p class="hint">"Radio" is a fingerprint of the radio's factory calibration: two backups of the same radio share it. The copies
+  here live in this browser's storage for this site; clearing site data removes them, so keep the downloaded files.</p>
+  <p class="hint">Flashing again, updating, or going back to the stock firmware: <a href="#setup/flash">the Flash step of the setup guide</a>.</p>
+</section>
+
+<!-- ======================================================== about -->
+<section id="page-about" class="page" hidden>
+  <div class="panel about">
+    <h1>About Bluebonnet</h1>
+    <p><b>Bluebonnet</b> <span id="aboutVersion"></span> is free software under the GNU General Public License, version 3.
+    The source code of the firmware, this page and the tools is published with every release.</p>
+    <p>It is an independent project for the Radtel RT-880G, not affiliated with or endorsed by Radtel.
+    "Radtel" and "RT-880G" are used only to say which radio this is for. "P25" names the APCO Project 25 standard.
+    AMBE+2 is a trademark of Digital Voice Systems, Inc.</p>
+    <h2>No warranty, and your responsibility</h2>
+    <p>Bluebonnet comes with no warranty of any kind and you use it at your own risk. Transmit is off until you switch it
+    on in the radio's menu; it is then possible on the amateur 2 m, 1.25 m and 70 cm bands, on GMRS and on MURS, each
+    under its own license rules. In the United States, GMRS and MURS may only be used with radios certified for those
+    services (47 CFR 95.335, 95.1761); a radio running custom firmware is not. The stock firmware allows the same
+    frequencies. Trunked and P25 channels are receive-only, always. Bluebonnet decodes unencrypted P25 traffic only.
+    <a href="#setup/welcome">Read the full notice again</a>.</p>
+    <h2>Phase 2 voice</h2>
+    <p>P25 Phase 2 voice uses the AMBE+2 codec. Bluebonnet's decoder is written from the open mbelib reference, but parts
+    of AMBE+2 may still be covered by patents held by Digital Voice Systems, Inc. in some countries; no license has been
+    obtained. It is off unless you switch it on (the Flash step of the setup guide, or the Monitor page).</p>
+    <h2>Privacy</h2>
+    <p>This page talks to your radio and to nothing else. It loads only its own files, sends nothing anywhere, and keeps
+    your backups, your codeplug draft and your place in the setup guide in this browser only.</p>
+    <h2>Licenses</h2>
+    <p>The license: <a href="LICENSE">GPL-3.0</a>. Third-party software and the licenses it comes under:
+    <a href="THIRD_PARTY_NOTICES.md">THIRD_PARTY_NOTICES</a>.</p>
+    <p id="sourceLine" hidden>The source code of the firmware bundled with this page: <a id="sourceLink" href="#">source archive</a>.</p>
+  </div>
+</section>
+</main>
+
+<div id="toasts" aria-live="polite"></div>
+<footer>Bluebonnet - unofficial firmware for the Radtel RT-880G. No warranty. Transmit only where you are licensed to.</footer>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

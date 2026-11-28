@@ -1,0 +1,66 @@
+# Default codeplug: built into the firmware, and a template for your own.
+# Zones hold channels. Frequencies in MHz. mode: FM | NFM | AM.  tone: "156.7" (CTCSS) or "D023N"/"D023I" (DCS).
+# scan = false leaves a channel out of zone scan.  squelch: 0 (open) .. 9.
+alias = "BLUEBONNET"
+
+[[zone]]
+name = "WEATHER"
+channel = [
+  { name = "NOAA WX1", rx = 162.550, mode = "FM" },
+  { name = "NOAA WX2", rx = 162.400, mode = "FM" },
+  { name = "NOAA WX3", rx = 162.475, mode = "FM" },
+  { name = "NOAA WX4", rx = 162.425, mode = "FM" },
+  { name = "NOAA WX5", rx = 162.450, mode = "FM" },
+  { name = "NOAA WX6", rx = 162.500, mode = "FM" },
+  { name = "NOAA WX7", rx = 162.525, mode = "FM" },
+]
+
+[[zone]]
+name = "INTEROP VHF"
+channel = [
+  { name = "VCALL10", rx = 155.7525 },
+  { name = "VTAC11",  rx = 151.1375 },
+  { name = "VTAC12",  rx = 154.4525 },
+  { name = "VTAC13",  rx = 158.7375 },
+  { name = "VTAC14",  rx = 159.4725 },
+]
+
+[[zone]]
+name = "INTEROP UHF"
+channel = [
+  { name = "UCALL40D", rx = 453.2125 },
+  { name = "UTAC41D",  rx = 453.4625 },
+  { name = "UTAC42D",  rx = 453.7125 },
+  { name = "UTAC43D",  rx = 453.8625 },
+]
+
+[[zone]]
+name = "MARINE"
+channel = [
+  { name = "MAR 16 CALL", rx = 156.800, mode = "FM" },
+  { name = "MAR 09",      rx = 156.450, mode = "FM" },
+  { name = "MAR 22A USCG", rx = 157.100, mode = "FM" },
+  { name = "MAR 68",      rx = 156.425, mode = "FM" },
+]
+
+[[zone]]
+name = "FRS/GMRS"
+channel = [
+  { name = "FRS 1",  rx = 462.5625 },
+  { name = "FRS 2",  rx = 462.5875 },
+  { name = "FRS 3",  rx = 462.6125 },
+  { name = "FRS 4",  rx = 462.6375 },
+  { name = "FRS 5",  rx = 462.6625 },
+  { name = "FRS 6",  rx = 462.6875 },
+  { name = "FRS 7",  rx = 462.7125 },
+  { name = "GMRS 15", rx = 462.5500, mode = "FM" },
+  { name = "GMRS 20", rx = 462.6750, mode = "FM" },
+]
+
+[[zone]]
+name = "HAM"
+channel = [
+  { name = "2M CALL",   rx = 146.520, mode = "FM" },
+  { name = "70CM CALL", rx = 446.000, mode = "FM" },
+  { name = "AIR GUARD", rx = 121.500, mode = "AM", scan = false },
+]
