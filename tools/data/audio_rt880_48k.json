@@ -1,0 +1,6 @@
+{
+ "what": "RT-880G receive audio as the ADC sees it (PA5), voice filters off (0x2B |= 0x0700): power spectrum of 48 kHz captures, in dB relative to its 500-1500 Hz mean, 500 Hz bands. An upper bound on what the audio path removes: the spectrum of the discriminator's own noise and the IF filter are in it too.",
+ "source": "captures/p25_control_empty (no signal, 128 ms) and captures/cc_wide48_* (851 MHz control channel, 20 x 128 ms): the two agree within 1 dB except 4.5-5.5 kHz, where the mean is taken; captures/cc_narrow48_* for the narrow table. Which value register 0x43 held is not in the capture headers: 'wide' is `tune FM`, 'narrow' `tune NFM` by the files' names.",
+ "wide": [[0, 0], [1000, 0], [1500, -1.8], [2000, -2.5], [2500, -3.5], [3000, -5.7], [3500, -6.8], [4000, -8.0], [4500, -9.0], [5000, -10.0], [5500, -12.8], [6000, -14.2], [6500, -16.4], [7000, -16.7], [7500, -18.0], [8000, -20.4], [9000, -23.2], [10000, -26.4], [11000, -30.8], [12000, -35.6], [13000, -38.5], [14000, -39.7], [16000, -41.5], [18000, -47.7], [20000, -52.0], [24000, -58.0]],
+ "narrow": [[0, 0], [1000, 0], [1500, -1.8], [2000, -3.6], [2500, -5.4], [3000, -8.0], [3500, -9.1], [4000, -11.5], [4500, -13.1], [5000, -14.0], [5500, -20.6], [6000, -23.6], [6500, -29.1], [7000, -33.4], [7500, -40.4], [8000, -44.6], [24000, -58.0]]
+}

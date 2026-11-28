@@ -1,0 +1,38 @@
+# GMRS: all 22 channels, then the eight repeater pairs (listen on 462, transmit 5 MHz up on 467).
+# Channels 8-14 are the 467 MHz interstitials: narrow FM and half a watt only under the rules.
+# Add a repeater's tone with  tone = "141.3"  (or a DCS code such as "D411N") on its line.
+
+[[zone]]
+name = "GMRS"
+channel = [
+  { name = "GMRS 1",  rx = 462.5625, mode = "FM" },
+  { name = "GMRS 2",  rx = 462.5875, mode = "FM" },
+  { name = "GMRS 3",  rx = 462.6125, mode = "FM" },
+  { name = "GMRS 4",  rx = 462.6375, mode = "FM" },
+  { name = "GMRS 5",  rx = 462.6625, mode = "FM" },
+  { name = "GMRS 6",  rx = 462.6875, mode = "FM" },
+  { name = "GMRS 7",  rx = 462.7125, mode = "FM" },
+  { name = "GMRS 8",  rx = 467.5625, mode = "NFM" },
+  { name = "GMRS 9",  rx = 467.5875, mode = "NFM" },
+  { name = "GMRS 10",  rx = 467.6125, mode = "NFM" },
+  { name = "GMRS 11",  rx = 467.6375, mode = "NFM" },
+  { name = "GMRS 12",  rx = 467.6625, mode = "NFM" },
+  { name = "GMRS 13",  rx = 467.6875, mode = "NFM" },
+  { name = "GMRS 14",  rx = 467.7125, mode = "NFM" },
+  { name = "GMRS 15", rx = 462.5500, mode = "FM" },
+  { name = "GMRS 16", rx = 462.5750, mode = "FM" },
+  { name = "GMRS 17", rx = 462.6000, mode = "FM" },
+  { name = "GMRS 18", rx = 462.6250, mode = "FM" },
+  { name = "GMRS 19", rx = 462.6500, mode = "FM" },
+  { name = "GMRS 20", rx = 462.6750, mode = "FM" },
+  { name = "GMRS 21", rx = 462.7000, mode = "FM" },
+  { name = "GMRS 22", rx = 462.7250, mode = "FM" },
+  { name = "GMRS 15R", rx = 462.5500, tx = 467.5500, mode = "FM" },
+  { name = "GMRS 16R", rx = 462.5750, tx = 467.5750, mode = "FM" },
+  { name = "GMRS 17R", rx = 462.6000, tx = 467.6000, mode = "FM" },
+  { name = "GMRS 18R", rx = 462.6250, tx = 467.6250, mode = "FM" },
+  { name = "GMRS 19R", rx = 462.6500, tx = 467.6500, mode = "FM" },
+  { name = "GMRS 20R", rx = 462.6750, tx = 467.6750, mode = "FM" },
+  { name = "GMRS 21R", rx = 462.7000, tx = 467.7000, mode = "FM" },
+  { name = "GMRS 22R", rx = 462.7250, tx = 467.7250, mode = "FM" },
+]

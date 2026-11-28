@@ -1,0 +1,221 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- SPDX-FileCopyrightText: 2026 The Bluebonnet authors -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RT-880G control panel</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="brand">RT-880G <span>control panel</span></div>
+  <div id="link" class="pill off"><i></i><b id="linkText">not connected</b></div>
+  <div id="linkNote" class="note"></div>
+  <div class="spacer"></div>
+  <label class="portpick">port
+    <select id="portSel" title="Serial port"></select>
+  </label>
+  <button id="portRefresh" class="ghost" title="List ports again">rescan</button>
+</header>
+
+<div id="banner" class="banner" hidden></div>
+
+<main>
+  <!-- ============================== column 1: the radio ============================== -->
+  <section class="col radio-col">
+    <div class="radio" id="radio">
+      <div class="radio-top">
+        <button class="key top" data-key="top" title="Top orange button (T)"></button>
+        <span class="knob"></span><span class="knob small"></span>
+      </div>
+      <div class="radio-mid">
+        <div class="side">
+          <button class="key ptt" data-key="ptt" title="PTT (P) - receive-only firmware: just a key">PTT</button>
+          <button class="key sidekey" data-key="side1" title="Side 1: monitor ([)">S1</button>
+          <button class="key sidekey" data-key="side2" title="Side 2: scan (])">S2</button>
+        </div>
+        <div class="bezel">
+          <canvas id="screen" width="240" height="320"></canvas>
+          <div id="screenTag" class="screen-tag">no signal</div>
+        </div>
+      </div>
+      <div class="nav">
+        <button class="key bar green" data-key="green" title="Green bar (Left / Enter)"><i></i></button>
+        <div class="rocker">
+          <button class="key" data-key="up" title="Up (Arrow up)">&#9650;</button>
+          <button class="key" data-key="down" title="Down (Arrow down)">&#9660;</button>
+        </div>
+        <button class="key bar red" data-key="red" title="Red bar (Right / Esc)"><i></i><i></i></button>
+      </div>
+      <div class="pad">
+        <button class="key" data-key="1">1</button><button class="key" data-key="2">2<small>ABC</small></button><button class="key" data-key="3">3<small>DEF</small></button>
+        <button class="key" data-key="4">4<small>GHI</small></button><button class="key" data-key="5">5<small>JKL</small></button><button class="key" data-key="6">6<small>MNO</small></button>
+        <button class="key" data-key="7">7<small>PQRS</small></button><button class="key" data-key="8">8<small>TUV</small></button><button class="key" data-key="9">9<small>WXYZ</small></button>
+        <button class="key" data-key="star">&#10033;</button><button class="key" data-key="0">0</button><button class="key" data-key="hash">#</button>
+      </div>
+    </div>
+    <p class="hint">Hold a button half a second for a long press (or Shift + key).<br>
+      Keys: 0-9 * # &middot; arrows up/down &middot; Left/Enter green &middot; Right/Esc red &middot; [ ] side 1/2 &middot; T top &middot; P PTT</p>
+  </section>
+
+  <!-- ============================== column 2: status, chart, tabs ============================== -->
+  <section class="col">
+    <div class="panel status" id="status">
+      <div class="st-main">
+        <div class="st-names"><span id="stZone">-</span><b id="stChan">-</b></div>
+        <div class="st-freq"><span id="stFreq">---.----</span><small>MHz</small></div>
+        <div class="st-sub">
+          <span class="tag" id="stMode">-</span>
+          <span class="kv"><label>tone</label><b id="stTone">-</b></span>
+          <span class="kv"><label>pos</label><b id="stPos">-</b></span>
+          <span class="kv"><label>batt</label><b id="stBatt">-</b></span>
+        </div>
+      </div>
+      <div class="st-sig">
+        <div class="rxlamp" id="stRx">IDLE</div>
+        <div class="bars" id="stBars"><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="kv big"><label>RSSI</label><b id="stRssi">-</b><small>dBm</small></div>
+        <div class="kv big"><label>noise / floor</label><b id="stNoise">-</b></div>
+      </div>
+      <div class="st-flags" id="stFlags"></div>
+      <div class="st-notice" id="stNotice" hidden></div>
+      <div class="st-diag" id="stDiag" hidden></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head"><h2>Signal</h2>
+        <span class="legend"><i class="l-rssi"></i>RSSI dBm <i class="l-noise"></i>noise <i class="l-floor"></i>floor <i class="l-open"></i>squelch open</span>
+        <span class="spacer"></span>
+        <select id="chartSpan"><option value="60">1 min</option><option value="300" selected>5 min</option><option value="900">15 min</option></select>
+      </div>
+      <canvas id="chart" height="220"></canvas>
+    </div>
+
+    <div class="panel tabs">
+      <div class="tabbar" id="tabbar">
+        <button data-tab="channels" class="on">Channels</button>
+        <button data-tab="activity">Activity</button>
+        <button data-tab="p25">P25<i id="p25Dot" class="dot" hidden></i></button>
+        <button data-tab="codeplug">Codeplug</button>
+        <button data-tab="tools">Tools</button>
+      </div>
+
+      <div class="tab" id="tab-channels">
+        <form id="tuneForm" class="row">
+          <label>Direct tune</label>
+          <input id="tuneMhz" placeholder="MHz" inputmode="decimal" size="10" autocomplete="off">
+          <select id="tuneMode"><option>NFM</option><option>FM</option><option>AM</option></select>
+          <input id="tuneTone" placeholder="tone: 156.7 / D023N" size="14" autocomplete="off">
+          <button>Tune</button>
+          <span class="spacer"></span>
+          <input id="chanFilter" placeholder="filter channels" size="14" autocomplete="off">
+          <button type="button" id="zonesRefresh" class="ghost">reload</button>
+        </form>
+        <div class="browser">
+          <div class="zones" id="zoneList"></div>
+          <div class="chans"><table id="chanTable"><thead><tr><th>#</th><th>Channel</th><th>MHz</th><th>Mode</th><th>Tone</th><th>Scan</th></tr></thead><tbody></tbody></table></div>
+        </div>
+      </div>
+
+      <div class="tab" id="tab-activity" hidden>
+        <div class="row wrap" id="monZones"></div>
+        <div class="row wrap">
+          <button id="monStart">Start sweep</button>
+          <button id="monStop" class="danger" disabled>Stop</button>
+          <label>dwell <input id="monDwell" type="number" value="0.15" min="0.05" max="2" step="0.05" style="width:5em"> s</label>
+          <label>stay on open channel <input id="monLinger" type="number" value="8" min="0" max="120" step="1" style="width:4.5em"> s</label>
+        </div>
+        <div class="row note" id="monInfo"></div>
+        <div class="tablewrap"><table id="hitTable"><thead><tr><th>Time</th><th>Zone</th><th>Channel</th><th>MHz</th><th>Tone</th><th>RSSI</th><th>Bars</th><th>Noise/floor</th><th>Open s</th></tr></thead><tbody></tbody></table></div>
+        <div class="row note" id="monFiles"></div>
+      </div>
+
+      <div class="tab" id="tab-p25" hidden>
+        <form id="p25Form" class="row">
+          <label>Control channel</label>
+          <input id="p25Mhz" value="851.3875" inputmode="decimal" size="9" autocomplete="off" title="Control channel frequency, MHz">
+          <label>names <select id="p25File" title="RadioReference talkgroup CSV, from codeplug/ or reference/radioreference/"></select></label>
+          <button id="p25Start">Start</button>
+          <button type="button" id="p25Stop" class="danger" disabled>Stop</button>
+          <span class="note" id="p25Info"></span>
+        </form>
+        <div class="tiles" id="p25Tiles"></div>
+        <div class="note p25sites" id="p25Sites"></div>
+        <div class="panel-head sub"><h2>Talkgroups</h2><span class="note" id="p25TgInfo"></span><span class="spacer"></span>
+          <span class="pair" id="p25Sort"><button type="button" data-sort="recent" class="on">recent</button><button type="button" data-sort="count">count</button></span>
+        </div>
+        <div class="tablewrap p25tg"><table id="p25Tg"><thead><tr><th>TG</th><th>Name</th><th class="r" title="Separate calls: granted again after 3 s of silence">Calls</th><th class="r" title="Grant and grant-update messages">Grants</th><th>Channel</th><th>Source</th><th>Last</th><th></th></tr></thead><tbody></tbody></table></div>
+        <div class="panel-head sub"><h2>Messages</h2><span class="note" id="p25LogInfo"></span><span class="spacer"></span>
+          <select id="p25Filter" title="Which messages to show">
+            <option value="all">all messages</option>
+            <option value="nohk" selected>hide housekeeping</option>
+            <option value="voice">voice grants and updates</option>
+            <option value="grant">new voice grants only</option>
+            <option value="units">registrations and affiliations</option>
+          </select>
+          <input id="p25Find" placeholder="find: talkgroup, unit, type" size="16" autocomplete="off">
+        </div>
+        <div id="p25Log" class="log p25log"></div>
+      </div>
+
+      <div class="tab" id="tab-codeplug" hidden>
+        <div class="row wrap" id="cpFiles"></div>
+        <div class="row wrap">
+          <button id="cpBuild" disabled>Build (check)</button>
+          <button id="cpPush" class="danger" disabled>Push to radio</button>
+          <input id="cpBackup" placeholder="SPI flash backup .bin (required for a real radio)" list="cpBackups" style="flex:1;min-width:10em" hidden>
+          <datalist id="cpBackups"></datalist>
+          <span id="cpInfo" class="note"></span>
+        </div>
+        <pre id="cpText" class="code"></pre>
+      </div>
+
+      <div class="tab" id="tab-tools" hidden>
+        <h3>Theme colours <span class="note">applies to the theme now showing (<b id="colTheme">day</b>); not saved on the radio</span></h3>
+        <div class="swatches" id="swatches"></div>
+        <div class="row"><button id="colReset" class="ghost">Send defaults</button><code id="colC" class="note"></code></div>
+        <h3>Sounds</h3>
+        <div class="row wrap" id="sounds"></div>
+        <h3>Caller ID line</h3>
+        <form id="aliasForm" class="row"><input id="aliasText" value="ENGINE 12" maxlength="40" size="24" autocomplete="off"><button>Show for 5 s</button></form>
+        <div id="simTools" hidden>
+          <h3>Simulator: fake carrier</h3>
+          <form id="carrierForm" class="row">
+            <input id="carMhz" placeholder="MHz (blank = tuned)" size="16" autocomplete="off">
+            <input id="carDbm" type="number" value="-80" style="width:5em"> dBm
+            <button>Carrier on</button><button type="button" id="carOff" class="ghost">Off</button>
+            <label>battery <input id="simBatt" type="number" min="0" max="100" value="82" style="width:4.5em"> %</label>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================== column 3: settings, console ============================== -->
+  <section class="col">
+    <div class="panel">
+      <div class="panel-head"><h2>Settings</h2></div>
+      <div class="toggles" id="toggles"></div>
+      <div class="steppers" id="steppers"></div>
+    </div>
+    <div class="panel console">
+      <div class="panel-head"><h2>Console</h2><span class="spacer"></span>
+        <label class="chk"><input type="checkbox" id="logEvents"> events</label>
+        <label class="chk"><input type="checkbox" id="logFollow" checked> follow</label>
+        <button id="logClear" class="ghost">clear</button>
+      </div>
+      <div id="log" class="log"></div>
+      <form id="cmdForm" class="row">
+        <span class="prompt">&gt;</span>
+        <input id="cmdLine" placeholder="console command (ping, get, ls, key green, ...)" autocomplete="off" spellcheck="false">
+        <button>Send</button>
+      </form>
+    </div>
+  </section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

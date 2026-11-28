@@ -1,0 +1,45 @@
+# Bluebonnet's sounds: every clip is synthesised here (no recordings), 8 kHz IMA ADPCM.
+#
+# synth = list of [frequency Hz, milliseconds] or [frequency, ms, level 0-1]; frequency 0 is silence and a
+#         list of frequencies is a chord. decay = time constant in ms for a plucked (falling) shape.
+# file  = a WAV/MP3 under the source folder instead (make SOUNDS=... SOUND_SRC=... to build with your own;
+#         keep recordings you may not redistribute out of this repository).
+#
+# Every clip name below is used by the firmware (core/gen/sounds.h); keep all of them.
+rate = 8000
+
+[clip.startup]        # power-on: a rising major arpeggio that rings out
+synth = [[523, 70, 0.7], [659, 70, 0.7], [784, 70, 0.8], [[1047, 1568], 380, 0.9]]
+decay = 160
+
+[clip.key]            # key tick
+synth = [[2200, 14, 0.5]]
+
+[clip.select]         # softkey press
+synth = [[1600, 22, 0.6]]
+decay = 20
+
+[clip.scroll]         # channel knob and list scroll
+synth = [[1900, 12, 0.45]]
+
+[clip.confirm]        # zone or setting confirmed: two quick rising notes
+synth = [[1320, 40, 0.6], [0, 12], [1760, 60, 0.6]]
+decay = 45
+
+[clip.emergency]      # orange button held: urgent alternating tones
+synth = [[1050, 150], [1450, 150], [1050, 150], [1450, 150], [1050, 150], [1450, 250]]
+
+[clip.permit]         # clear to talk: two short rising beeps
+synth = [[988, 45, 0.8], [0, 15], [1480, 70, 0.8]]
+
+[clip.denied]         # transmit refused: low double buzz
+synth = [[[440, 466], 170, 0.9], [0, 70], [[440, 466], 260, 0.9]]
+
+[clip.bonk]           # invalid key
+synth = [[300, 260]]
+
+[clip.scan_on]
+synth = [[800, 60], [0, 20], [1200, 80]]
+
+[clip.scan_off]
+synth = [[1200, 60], [0, 20], [800, 80]]
