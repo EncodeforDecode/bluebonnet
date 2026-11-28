@@ -75,20 +75,25 @@ real firmware, and 240+ automated tests.
 
 ## Install it
 
-Open the web tool at **https://encodefordecode.github.io/bluebonnet/** in Chrome or Edge and follow its four
-steps. (It is also in every [release](https://github.com/EncodeforDecode/bluebonnet/releases): serve the
+Open the web tool at **https://encodefordecode.github.io/bluebonnet/** in Chrome or Edge. Its **Setup** guide
+walks you through every step and watches the radio as you go: it notices when the radio is switched off,
+when the bootloader appears and when Bluebonnet has started. (It is also in every [release](https://github.com/EncodeforDecode/bluebonnet/releases): serve the
 `web` folder from any web server.)
 
-<p align="center"><img src="docs/img/web_flash.png" width="640" alt="The web tool's Flash page: a backup of this radio, the firmware, the optional Phase 2 voice notice, and the Flash button"></p>
+<p align="center"><img src="docs/img/web_setup.png" width="640" alt="The web tool's setup guide: a stepper from Start to Codeplug, and the first-start step with drawings of the radio"></p>
+
+In short:
 
 1. **Back up.** Connect the cable, switch the radio on normally, press **Connect** and choose the cable's
    port, then **Read backup from radio**. With the stock firmware this takes about six minutes and reads
    all 4 MB: factory calibration, your stock channels, everything. The file goes to your downloads
-   folder and a copy stays in the browser. *Keep that file.*
+   folder and a copy stays in the browser. *Keep that file.* (A radio running other firmware cannot be read
+   from the page: add a backup file you made another way, or accept the risk explicitly. Flashing only
+   rewrites the microcontroller; calibration and channels live on a separate memory chip.)
 2. **Flash.** Switch the radio off. Hold **PTT** and switch it on: the screen stays blank (the
    bootloader). Press **Flash**. About a minute later it says done; switch the radio off and on normally.
 3. **Accept the disclaimer on the radio.** Four short pages; hold the green bar on the last one.
-4. **Write a codeplug** on the Codeplug page: start from the **Starter codeplug**, open a TOML, CHIRP
+4. **Write a codeplug** on the **Codeplug** page: start from the **Starter codeplug**, open a TOML, CHIRP
    CSV or your backup (its stock channels are imported), or import RadioReference exports, then **Write
    to radio**. Until a codeplug is written, the radio uses its built-in one and forgets settings at
    power-off.
@@ -128,6 +133,15 @@ bar**. `*` and `#` turn the softkey pages on the home screen.
 **Menu:** squelch, display timer, brightness, theme, key tones, scan hold, dual watch, weather alert,
 transmit and its time-out, about. A dark display wakes on any key; that first press does nothing else.
 
+### Watching it work
+
+The web tool's **Monitor** page turns a laptop into an instrument panel for the radio: signal and noise
+over time, the P25 control channel (NAC, system, site, message rate, errors), the call being followed, a
+call log with each call's lost-frame share (exportable as CSV), roaming candidates and per-site
+statistics, GPS, battery, memory health, a remote keypad (never PTT) and the console.
+
+<p align="center"><img src="docs/img/web_monitor.png" width="640" alt="The web tool's Monitor page: calls on the site, the trunk follower, the call log, per-site statistics and GPS"></p>
+
 ## Codeplugs
 
 A codeplug is a TOML file: zones of channels, and optionally trunked systems. The starter one is
@@ -149,7 +163,7 @@ Fields: `rx` and `tx` in MHz (`tx` defaults to `rx`; `tx = 0` makes a channel re
 `mode` = `FM` | `NFM` | `AM`, `tone` = `"141.3"` (CTCSS) or `"D023N"` / `"D023I"` (DCS), `tx_tone`
 if it differs, `scan = false`, `squelch` 0-9, `power` 0-2. Names are up to 15 characters.
 
-<p align="center"><img src="docs/img/web_codeplug.png" width="640" alt="The web tool's codeplug editor"></p>
+<p align="center"><img src="docs/img/web_codeplug.png" width="640" alt="The web tool's codeplug editor: zones on the left, channels with their transmit rules on the right"></p>
 
 The web tool reads and writes the radio's codeplug, edits zones, channels and talkgroups in tables,
 shows which channels can transmit and at what power, and imports:
@@ -206,7 +220,8 @@ More detail, the console commands, and the call-quality collector: [docs/P25.md]
 Phase 2 voice uses the AMBE+2 codec. Bluebonnet's decoder is rewritten from the open
 [mbelib](https://github.com/szechyjs/mbelib), but parts of AMBE+2 may still be covered by patents of
 Digital Voice Systems, Inc. in some countries, and no licence has been obtained. So **Phase 2 voice is
-off unless you switch it on** (the web tool's Flash page, or the console command `trunk p2 on`). Phase 1
+off unless you switch it on** (in the web tool's setup guide or on its Monitor page, or with the console
+command `trunk p2 on`). Phase 1
 voice and Phase 2 call information work either way. The IMBE patents behind Phase 1 have expired.
 
 ## Transmitting and the law
@@ -258,7 +273,8 @@ scanners, for example in vehicles; know the rules where you are.
 ## Going back to stock
 
 The bootloader is never touched, so the stock firmware can always go back: download Radtel's firmware
-file, then on the web tool's Flash page choose **A file**, power on with PTT held, and flash it.
+file, then in the web tool's setup guide, at the Flash step, choose **A file**, power on with PTT held, and
+flash it.
 Bluebonnet keeps its own data in a separate area of the radio's memory (0x3E0000-0x3FFFFF), so your stock
 channels and calibration are where you left them. Your backup file has everything else.
 
@@ -273,7 +289,7 @@ channels and calibration are where you left them. Your backup file has everythin
 | P25 shows `SEARCHING` | The control channel is not decoding here: try near a window, or another site. The `P25` softkey page shows the live message rate. |
 | No GPS fix indoors | Expected; give it a window or the outdoors. |
 
-The radio's console (115200 baud on the cable; the web tool's Monitor page has one) answers `get`,
+The radio's console (115200 baud on the cable; the web tool's Monitor page has one, with help) answers `get`,
 `trunk`, `roam`, `roam sites`, `mem` and more; an unknown command lists them.
 
 ## Building from source

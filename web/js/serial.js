@@ -90,6 +90,15 @@ export class WebSerialLink extends Link {
     return link;
   }
 
+  // The ports the user allowed this page to use before: opening one of them needs no chooser.
+  static async granted() { return WebSerialLink.supported() ? navigator.serial.getPorts() : []; }
+
+  static async reopen(port) {
+    const link = new WebSerialLink(port);
+    await link.open();
+    return link;
+  }
+
   constructor(port) { super(); this.port = port; this.reader = null; }
 
   async open() {

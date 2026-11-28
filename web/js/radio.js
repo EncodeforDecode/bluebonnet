@@ -293,3 +293,31 @@ export async function writeCodeplug(con, blob, progress) {
   if (!end.reply.startsWith("ok")) throw new RadioError(`the radio refused the codeplug: ${end.reply}`);
   return (await con.must("cp info")).fields;
 }
+
+// ---------------------------------------------------------------- light probes, for the guided setup
+// The setup pages watch for the radio changing state (switched off, bootloader entered, Bluebonnet started)
+// without the user pressing anything. These ask one short question each; detect() above stays the full answer.
+
+// Is Bluebonnet answering? { kind, version, board } or null.
+export async function ping(link, timeout = 600) {
+  link.drain();
+  await link.writeText("\nping\n");
+  const until = performance.now() + timeout;
+  while (performance.now() < until) {
+    const line = await link.readLine(until - performance.now());
+    if (line === null) break;
+    const m = line.match(/^ok bluebonnet (\S+) (\S+)/);
+    if (m) return { kind: "bluebonnet", version: m[1], board: m[2] };
+  }
+  return null;
+}
+
+// Is the stock firmware answering? (Enters its programming mode and leaves it again.)
+export async function stockProbe(link) {
+  if (!(await stockEnter(link, 1))) return false;
+  await stockLeave(link);
+  return true;
+}
+
+// Is the bootloader answering? One connect packet, half a second.
+export const bootProbe = (link) => bootConnect(link, 1);
