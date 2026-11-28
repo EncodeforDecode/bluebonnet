@@ -39,7 +39,7 @@ tunes the 800 MHz (and, near a tower, the 700 MHz) public-safety bands. Bluebonn
 itself and decodes P25 in the radio's own microcontroller:
 
 - **P25 Phase 1** control channels, call following and voice (IMBE), on the radio's speaker.
-- **P25 Phase 2** (TDMA) calls: shown and counted always; voice (AMBE+2) when you switch it on
+- **P25 Phase 2** (TDMA) calls: shown and counted always; voice (AMBE+2) in a one-command build of your own
   ([why it is off](#phase-2-voice-and-patents)).
 - **Trunked zones**: your talkgroups by name, `<zone> ALL` for any of them, encrypted calls shown and
   skipped, never decrypted.
@@ -102,7 +102,7 @@ Prefer the command line? The Mac tool does the same (run it with Python 3.11+ an
 
 ```sh
 tools/bluebonnet.py backup my-radio.bin               # stock firmware running
-tools/bluebonnet.py flash bluebonnet-1.0.1.bin        # radio switched on with PTT held
+tools/bluebonnet.py flash bluebonnet-1.0.2.bin        # radio switched on with PTT held
 tools/bluebonnet.py codeplug push my.toml --backup my-radio.bin
 ```
 
@@ -219,10 +219,21 @@ More detail, the console commands, and the call-quality collector: [docs/P25.md]
 
 Phase 2 voice uses the AMBE+2 codec. Bluebonnet's decoder is rewritten from the open
 [mbelib](https://github.com/szechyjs/mbelib), but parts of AMBE+2 may still be covered by patents of
-Digital Voice Systems, Inc. in some countries, and no licence has been obtained. So **Phase 2 voice is
-off unless you switch it on** (in the web tool's setup guide or on its Monitor page, or with the console
-command `trunk p2 on`). Phase 1
-voice and Phase 2 call information work either way. The IMBE patents behind Phase 1 have expired.
+Digital Voice Systems, Inc., and no licence has been obtained. So, like OP25 and SDRTrunk, **the published
+firmware does not contain the Phase 2 voice decoder**: it ships as source only. Phase 2 calls are still shown
+and counted, and Phase 1 voice is unaffected (its IMBE patents have expired).
+
+To hear Phase 2 calls, build the firmware with it (macOS or Linux, about five minutes the first time):
+
+```sh
+git clone https://github.com/EncodeforDecode/bluebonnet && cd bluebonnet
+make toolchain                  # downloads the ARM compiler into toolchain/ (once)
+python3 -m venv .venv && .venv/bin/pip install pyserial pillow numpy
+make fw PHASE2_VOICE=1          # -> build/rt880-p2/bluebonnet.bin
+```
+
+Then flash that file with the web tool (Setup, Flash step, **A file**) and switch Phase 2 voice on there
+or on the Monitor page (console: `trunk p2 on`). Check whether a licence is needed where you live first.
 
 ## Transmitting and the law
 
@@ -295,10 +306,10 @@ The radio's console (115200 baud on the cable; the web tool's Monitor page has o
 ## Building from source
 
 ```sh
-# macOS or Linux: Python 3.11+, a C compiler, SDL2 (for the simulator window), and the xPack GNU Arm
-# toolchain 15.2.1 in toolchain/; the Artery AT32F423 library in third_party/ (see the Makefile)
+# macOS or Linux: Python 3.11+, a C compiler, and SDL2 for the simulator window
+make toolchain     # the xPack GNU Arm 15.2.1 compiler, into toolchain/ (once)
 python3 -m venv .venv && .venv/bin/pip install pyserial pillow numpy
-make fw            # build/rt880/bluebonnet.bin
+make fw            # build/rt880/bluebonnet.bin (PHASE2_VOICE=1: with Phase 2 voice, build/rt880-p2/)
 make run           # the simulator: the real firmware in a window on your computer
 make web           # copies the firmware and starter codeplug next to the web tool
 .venv/bin/python -m unittest discover -s tools/tests      # the test suite (about 10 minutes)

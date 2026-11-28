@@ -163,7 +163,8 @@ def main():
         sys.exit("no toolchain in toolchain/")
     prefix = arm[0][:-len("gcc")]
     py = os.path.join(ROOT, ".venv", "bin", "python")
-    subprocess.run(["make", "-C", src, "gen", "fw", f"ARM={prefix}", f"PY={py}"], check=True, stdout=subprocess.DEVNULL)
+    # never with the AMBE+2 decoder: Phase 2 voice is for people who build it themselves (README, "Phase 2 voice")
+    subprocess.run(["make", "-C", src, "gen", "fw", f"ARM={prefix}", f"PY={py}", "PHASE2_VOICE=0"], check=True, stdout=subprocess.DEVNULL)
     built = os.path.join(src, "build", "rt880", "bluebonnet.bin")
     fw = os.path.join(rel, f"bluebonnet-{v}.bin")
     shutil.copy2(built, fw)
@@ -185,7 +186,7 @@ def main():
     shutil.copy2(fw, os.path.join(web, "firmware", f"bluebonnet-{v}.bin"))
     with open(os.path.join(web, "firmware", "manifest.json"), "w") as f:
         json.dump({"name": "Bluebonnet", "version": v, "file": f"bluebonnet-{v}.bin", "size": os.path.getsize(fw),
-                   "sha256": sha256(fw), "source": a.source_url or f"bluebonnet-{v}-source.tar.gz"}, f, indent=1)
+                   "sha256": sha256(fw), "source": a.source_url or f"bluebonnet-{v}-source.tar.gz", "phase2_voice": False}, f, indent=1)
     shutil.copy2(os.path.join(src, "codeplug", "default.toml"), os.path.join(web, "starter.toml"))
     for doc in ("THIRD_PARTY_NOTICES.md", "LICENSE"):
         shutil.copy2(os.path.join(src, doc), os.path.join(web, doc))

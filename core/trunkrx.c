@@ -337,7 +337,7 @@ static void pump(uint32_t now)
         return;
     }
     s.gap_done = false;
-    if ((flags & Q_AMBE) && !app.p2_voice) {                 /* Phase 2 voice is off (patent notice): silence, never decoded */
+    if ((flags & Q_AMBE) && !P2_VOICE_ON()) {                /* Phase 2 voice off or not built in: silence, never decoded */
         memset(s.pcm, 0, sizeof s.pcm);
         s.head = (uint16_t)((s.head + 1) % QUEUE);
         s.n--;
@@ -349,7 +349,10 @@ static void pump(uint32_t now)
      * bits are read (core/imbe: imbe_init / ambe_init) */
     if ((flags & Q_FIRST) || !s.dec_ready || s.dec_ambe != !!(flags & Q_AMBE)) {
         s.dec_ambe = (flags & Q_AMBE) != 0;
-        if (s.dec_ambe) ambe_init(&s.dec); else imbe_init(&s.dec);
+#if PHASE2_VOICE
+        if (s.dec_ambe) ambe_init(&s.dec); else
+#endif
+        imbe_init(&s.dec);
         s.dec_ready = true;
         loud_start(&s.loud);
     }

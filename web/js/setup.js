@@ -303,9 +303,14 @@ function stepFlash(bk) {
         el("p", { class: problem ? "bad" : "hint" }, problem || `${bytes.length.toLocaleString("en-US")} bytes, and it looks like firmware for this radio.`),
         el("p", { class: "hint" }, "To go back to the stock firmware, choose Radtel's firmware file here. Your stock channels and calibration were never touched by Bluebonnet, which keeps its own data in a separate area.")),
       el("li", { class: "panel" }, el("h3", {}, "P25 Phase 2 voice ", el("span", { class: "tag" }, "optional")),
-        p("Phase 2 voice uses the AMBE+2 voice codec. Bluebonnet's decoder is written from the open mbelib reference, but parts of AMBE+2 may still be covered by patents held by " +
-          "Digital Voice Systems, Inc. in some countries. Phase 2 voice is therefore ", b("off"), " unless you switch it on; Phase 1 voice and all Phase 2 call information work either way."),
-        check("p2Ack", "p2", "I have read this and want Phase 2 voice switched on when Bluebonnet next connects.")),
+        ...(W.fw === "bundled" && S.fw && !S.fw.phase2 ? [
+          p("Phase 2 calls are shown and counted, and Phase 1 voice plays as usual. ", b("Phase 2 voice is not in the firmware included with this page:"),
+            " it uses the AMBE+2 voice codec, parts of which may still be covered by patents held by Digital Voice Systems, Inc., so like OP25 and SDRTrunk we publish that decoder as source only."),
+          p("To add it, build the firmware yourself with one command (", el("code", {}, "make fw PHASE2_VOICE=1"), "), choose that file under “A file” above, and come back here. ",
+            el("a", { href: "https://github.com/EncodeforDecode/bluebonnet#phase-2-voice-and-patents", target: "_blank", rel: "noopener" }, "How to build it"), ".")] : [
+          p("Phase 2 voice uses the AMBE+2 voice codec. Bluebonnet's decoder is written from the open mbelib reference, but parts of AMBE+2 may still be covered by patents held by " +
+            "Digital Voice Systems, Inc. in some countries. It is ", b("off"), " unless you switch it on (and it only works if the firmware you flash was built with it); Phase 1 voice and all Phase 2 call information work either way."),
+          check("p2Ack", "p2", "I have read this and want Phase 2 voice switched on when Bluebonnet next connects.")])),
       el("li", { class: "panel" }, el("h3", {}, "Put the radio in its bootloader"),
         el("div", { class: "three" },
           el("div", { class: `mini ${off ? "done" : "now"}` }, el("div", { html: radioArt("off", "off", "Radio switched off") }), el("b", {}, "1. Switch it off"), el("span", {}, "Leave the cable in.")),
@@ -334,7 +339,7 @@ function stepFlash(bk) {
 async function doFlash() {
   const bytes = image();
   if (!bytes || R.checkImage(bytes) || S.radio.kind !== "bootloader") return;
-  store.set("p2pending", W.p2 ? "1" : null);
+  store.set("p2pending", W.p2 && !(W.fw === "bundled" && S.fw && !S.fw.phase2) ? "1" : null);
   W.flash = null;
   const words = { connect: "talking to the bootloader…", erase: "erasing…", done: "done" };
   const result = await job("flashing", async () => {
@@ -516,7 +521,7 @@ export async function loadBundled() {
     const bytes = new Uint8Array(await (await fetch(`firmware/${m.file}`, { cache: "no-store" })).arrayBuffer());
     const sha = await R.sha256(bytes);
     if (sha !== m.sha256) throw new Error("the bundled image does not match its checksum");
-    S.fw = { name: m.name, version: m.version, bytes, sha256: sha, source: m.source };
+    S.fw = { name: m.name, version: m.version, bytes, sha256: sha, source: m.source, phase2: m.phase2_voice === true };
   } catch (e) {
     S.fw = null;
   }

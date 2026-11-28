@@ -100,6 +100,9 @@ export async function applyPendingP2() {
   if (r.reply.startsWith("ok")) {
     store.set("p2pending", null);
     toast("Phase 2 voice is now on, as you asked on the Flash step. The radio keeps the setting once it has a codeplug of its own.", "ok");
+  } else if (/not in this build/.test(r.reply)) {
+    store.set("p2pending", null);
+    toast("This firmware was built without Phase 2 voice, so it stays off. Phase 2 calls are still shown and counted.", "warn");
   }
 }
 

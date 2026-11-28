@@ -4,6 +4,8 @@
 #   make sim        build the Mac simulator          (build/sim)
 #   make run        build and start it
 #   make fw         build the radio firmware         (build/rt880/bluebonnet.bin)
+#   make toolchain  download the ARM compiler into toolchain/ (once)
+#   make fw PHASE2_VOICE=1   with the Phase 2 (AMBE+2) voice decoder   (build/rt880-p2/bluebonnet.bin)
 #   make web        the web tool's firmware and starter codeplug (web/firmware, web/starter.toml); serve web/
 #   make gen        regenerate fonts, sounds and the built-in codeplug
 #   make test-p25cc host tests of the P25 control-channel decoder (build/p25cc_host)
@@ -16,6 +18,9 @@
 # A second checkout (e.g. a git worktree) builds with: make RADTEL_HOME=/path/to/main/checkout
 RADTEL_HOME ?= .
 BUILD   ?= build
+# PHASE2_VOICE=1 builds the AMBE+2 decoder in (P25 Phase 2 voice). Off by default and in every published
+# binary: parts of AMBE+2 may still be patented (README, "Phase 2 voice"). The simulator and tests always have it.
+PHASE2_VOICE ?= 0
 PY      := $(RADTEL_HOME)/.venv/bin/python
 ARM     := $(dir $(firstword $(wildcard $(RADTEL_HOME)/toolchain/*/bin/arm-none-eabi-gcc)))arm-none-eabi-
 CORE    := $(wildcard core/*.c) $(wildcard core/gen/*.c) $(wildcard core/imbe/*.c)
@@ -55,11 +60,13 @@ DEV     := $(AT32)/cmsis/cm4/device_support
 CPU     := -mcpu=cortex-m4 -mthumb -mfpu=fpv4-sp-d16 -mfloat-abi=hard
 FW_INC  := -Icore -Iport/rt880 -I$(AT32)/cmsis/cm4/core_support -I$(DEV) -I$(AT32)/drivers/inc
 AUDIO_DAC ?= 1
-FW_CFLAGS := $(CPU) -DAUDIO_DAC=$(AUDIO_DAC) -DAT32F423RCT7_7 -DUSE_STDPERIPH_DRIVER $(FW_INC) -Os -g -std=gnu11 $(WARN) \
+FW_CFLAGS := $(CPU) -DAUDIO_DAC=$(AUDIO_DAC) -DPHASE2_VOICE=$(PHASE2_VOICE) -DAT32F423RCT7_7 -DUSE_STDPERIPH_DRIVER $(FW_INC) -Os -g -std=gnu11 $(WARN) \
              $(FLOAT) -ffunction-sections -fdata-sections
-FW_SRC  := $(CORE) $(wildcard port/rt880/*.c) $(DEV)/system_at32f423.c \
+FW_CORE := $(if $(filter 1,$(PHASE2_VOICE)),$(CORE),$(filter-out core/imbe/ambe_deq.c core/imbe/ambe_tab.c,$(CORE)))
+FW_SRC  := $(FW_CORE) $(wildcard port/rt880/*.c) $(DEV)/system_at32f423.c \
            $(addprefix $(AT32)/drivers/src/at32f423_,crm.c gpio.c usart.c spi.c dac.c misc.c adc.c tmr.c)
-FW_DIR  := $(BUILD)/rt880
+# each variant has its own objects (make does not see a changed -D)
+FW_DIR  := $(BUILD)/rt880$(if $(filter 1,$(PHASE2_VOICE)),-p2,)
 FW_OBJ  := $(addprefix $(FW_DIR)/,$(notdir $(FW_SRC:.c=.o))) $(FW_DIR)/startup.o
 FW_BIN  := $(FW_DIR)/bluebonnet.bin
 vpath %.c core core/gen core/imbe port/rt880 $(DEV) $(AT32)/drivers/src
@@ -72,6 +79,18 @@ $(FW_DIR)/echo.o $(FW_DIR)/pcmup.o: FW_CFLAGS += -O2 -Wdouble-promotion
 
 fw: $(FW_BIN)
 
+# ---------------------------------------------------------------- the compiler
+# make toolchain: downloads the xPack GNU Arm toolchain this project is built with into toolchain/
+XPACK_VER := 15.2.1-1.1
+XPACK_OS  := $(if $(filter Darwin,$(shell uname -s)),darwin,linux)
+XPACK_CPU := $(if $(filter arm64 aarch64,$(shell uname -m)),arm64,x64)
+XPACK_TGZ := xpack-arm-none-eabi-gcc-$(XPACK_VER)-$(XPACK_OS)-$(XPACK_CPU).tar.gz
+toolchain:
+	@mkdir -p toolchain
+	curl -fL --retry 3 -o toolchain/$(XPACK_TGZ) https://github.com/xpack-dev-tools/arm-none-eabi-gcc-xpack/releases/download/v$(XPACK_VER)/$(XPACK_TGZ)
+	tar -xzf toolchain/$(XPACK_TGZ) -C toolchain
+	@echo "toolchain ready: `ls -d toolchain/xpack-*/bin`"
+
 # ---------------------------------------------------------------- the web tool's copies
 FW_VERSION := $(shell sed -n 's/^\#define FW_VERSION "\(.*\)"/\1/p' core/app.h)
 web: $(FW_BIN) codeplug/default.toml
@@ -79,7 +98,7 @@ web: $(FW_BIN) codeplug/default.toml
 	cp $(FW_BIN) web/firmware/bluebonnet-$(FW_VERSION).bin
 	cp codeplug/default.toml web/starter.toml
 	cp THIRD_PARTY_NOTICES.md web/THIRD_PARTY_NOTICES.md
-	$(PY) -c "import hashlib,json,sys; b=open('$(FW_BIN)','rb').read(); json.dump({'name':'Bluebonnet','version':'$(FW_VERSION)','file':'bluebonnet-$(FW_VERSION).bin','size':len(b),'sha256':hashlib.sha256(b).hexdigest()}, open('web/firmware/manifest.json','w'), indent=1)"
+	$(PY) -c "import hashlib,json,sys; b=open('$(FW_BIN)','rb').read(); json.dump({'name':'Bluebonnet','version':'$(FW_VERSION)','file':'bluebonnet-$(FW_VERSION).bin','size':len(b),'sha256':hashlib.sha256(b).hexdigest(),'phase2_voice':$(if $(filter 1,$(PHASE2_VOICE)),True,False)}, open('web/firmware/manifest.json','w'), indent=1)"
 $(FW_DIR)/%.o: %.c $(CORE_H) $(wildcard port/rt880/*.h) $(GEN)
 	@mkdir -p $(FW_DIR)
 	$(ARM)gcc $(FW_CFLAGS) -c $< -o $@
@@ -159,4 +178,4 @@ test-conceal:
 
 clean:
 	rm -rf $(BUILD)
-.PHONY: gen sim run fw web clean test-p25cc test-p25vc test-p25p2 test-imbe test-echo test-conceal
+.PHONY: gen sim run fw web toolchain clean test-p25cc test-p25vc test-p25p2 test-imbe test-echo test-conceal

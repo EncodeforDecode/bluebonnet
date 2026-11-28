@@ -8,8 +8,15 @@
 
 #define FW_NAME    "Bluebonnet"
 #define FW_ID      "bluebonnet"         /* first word of the console's "ping" reply: how the tools know us */
-#define FW_VERSION "1.0.1"
-#define DISCLAIMER_VERSION 1         /* raise it to show the disclaimer again on every radio (ui_disclaimer.c) */
+#define FW_VERSION "1.0.2"
+#define DISCLAIMER_VERSION 1
+/* PHASE2_VOICE: the AMBE+2 decoder (P25 Phase 2 voice) is built in. The published binaries are built without
+ * it (make fw, tools/mkrelease.py: parts of AMBE+2 may still be patented), so they show and count Phase 2 calls
+ * but do not play them; "make fw PHASE2_VOICE=1" builds it in. The simulator and the tests always have it. */
+#ifndef PHASE2_VOICE
+#define PHASE2_VOICE 1
+#endif
+#define P2_VOICE_ON() (PHASE2_VOICE && app.p2_voice)         /* raise it to show the disclaimer again on every radio (ui_disclaimer.c) */
 
 typedef struct {
     /* selection */

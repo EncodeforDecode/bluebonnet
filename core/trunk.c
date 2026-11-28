@@ -149,7 +149,7 @@ static void look(void)
                 && !trunkrx_avoiding(c->tg, c->chan, c->granted, c->seen)) {
                 /* a TDMA channel: followed with the Phase 2 decoder, which needs the network's WACN and system
                  * ID to unscramble it (they come round every few seconds); or, switched off, counted */
-                if (p25cc_chan_tdma(c->chan) && (!app.p2_voice || !(p25cc.have & P25CC_HAVE_NET))) count_skip(i, true);
+                if (p25cc_chan_tdma(c->chan) && (!P2_VOICE_ON() || !(p25cc.have & P25CC_HAVE_NET))) count_skip(i, true);
                 else go = c;
             }
         }
@@ -309,11 +309,15 @@ static bool console(char *line)
         return true;
     }
     if (!strcmp(a, "p2 on") || !strcmp(a, "p2 off")) {         /* follow calls on TDMA (Phase 2) channels, or only count them */
+        if (!PHASE2_VOICE && a[4] == 'n') {
+            console_printf("err phase 2 voice is not in this build: make fw PHASE2_VOICE=1 (README, Phase 2 voice)\r\n");
+            return true;
+        }
         app.p2_voice = a[4] == 'n';
         app_settings_changed();
-        if (!app.p2_voice && trunkrx_away() && p25mon.voice_p2) { trunkrx_stop(); p25mon_control(); }
+        if (!P2_VOICE_ON() && trunkrx_away() && p25mon.voice_p2) { trunkrx_stop(); p25mon_control(); }
         seen_serial = (uint16_t)~p25cc.serial;
-        console_printf("ok trunk p2 %d\r\n", app.p2_voice);
+        console_printf("ok trunk p2 %d\r\n", P2_VOICE_ON());
         return true;
     }
     if (*a) { console_printf("err trunk [follow on|off|any] [p2 on|off] [log on|off]\r\n"); return true; }
@@ -333,7 +337,8 @@ static bool console(char *line)
     }
     /* following: where the receiver is, the call (alg: the algorithm ID the voice channel gave, 80 = clear,
      * -- = none yet), then the counters since power-on */
-    console_printf(" follow=%s p2=%d rx=%s audio=%d", follow_any ? "any" : follow ? "on" : "off", app.p2_voice, rx[trunkrx.state % 5], trunkrx.audio);
+    console_printf(" follow=%s p2=%d p2built=%d rx=%s audio=%d", follow_any ? "any" : follow ? "on" : "off", P2_VOICE_ON(), PHASE2_VOICE,
+                   rx[trunkrx.state % 5], trunkrx.audio);
     if (trunkrx.state != TRUNKRX_OFF) {
         fmt_freq(f, trunkrx.hz);
         console_printf(" rxtg=%u rxname=\"%s\" rxfreq=%s src=%lu", trunkrx.tg, trunkrx.name, f, (unsigned long)trunkrx.src);

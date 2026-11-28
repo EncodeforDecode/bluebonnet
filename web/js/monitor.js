@@ -123,9 +123,12 @@ function build() {
       ["underruns", "Underruns", "Times playback ran dry"], ["dropped", "Dropped"], ["encskip", "Encrypted", "Calls left because they were encrypted"], ["novoice", "No voice", "Visits where no voice arrived"],
       ["tdma", "TDMA skipped", "Phase 2 calls seen but not followed"], ["stored", "Frames stored"], ["lastwhy", "Last ended"], ["ccalls", "Calls seen"]),
     el("div", { class: "p2" }, el("div", { class: "row" }, el("b", {}, "Phase 2 voice"), F.p2 = el("span", { class: "badge" }, "–"),
-      el("button", { class: "small", onclick: () => setP2(true) }, "Switch on"), el("button", { class: "small", onclick: () => setP2(false) }, "Switch off")),
-      el("p", { class: "hint" }, "Phase 2 voice uses the AMBE+2 codec, parts of which may still be patented by Digital Voice Systems, Inc. in some countries; no license has been obtained. " +
-        "Switch it on only if that is acceptable where you are. Phase 2 calls are shown and counted either way.")));
+      F.p2On = el("button", { class: "small", onclick: () => setP2(true) }, "Switch on"), F.p2Off = el("button", { class: "small", onclick: () => setP2(false) }, "Switch off")),
+      F.p2Hint = el("p", { class: "hint" }, "Phase 2 voice uses the AMBE+2 codec, parts of which may still be patented by Digital Voice Systems, Inc. in some countries; no license has been obtained. " +
+        "Switch it on only if that is acceptable where you are. Phase 2 calls are shown and counted either way."),
+      F.p2Absent = el("p", { class: "hint", hidden: true }, "This firmware was built without the Phase 2 voice decoder (the published builds are, because of the AMBE+2 patents). Phase 2 calls are shown and counted. ",
+        "To hear them, build it with ", el("code", {}, "make fw PHASE2_VOICE=1"), " and flash that file from Setup › Flash › A file. ",
+        el("a", { href: "https://github.com/EncodeforDecode/bluebonnet#phase-2-voice-and-patents", target: "_blank", rel: "noopener" }, "How to build it"), ".")));
 
   const roam = panel("roam", ["Roaming", F.roamState = el("span", { class: "badge" }, "off")],
     el("div", { class: "callbox" }, F.roamSite = el("div", { class: "call-tg" }, "–"), F.roamLine = el("div", { class: "call-name" })),
@@ -269,7 +272,11 @@ function showTrunk(r) {
   put("unusable", pct(Number(t.bad), Number(t.frames)), pctClass(Number(t.bad), Number(t.frames)));
   put("underruns", t.underruns, Number(t.underruns) ? "warn" : ""); put("dropped", t.dropped); put("encskip", t.encrypted); put("novoice", t.novoice);
   put("tdma", t.tdma); put("stored", t.stored); put("lastwhy", t.last); put("ccalls", t.calls);
-  if (t.p2 !== undefined) badge(F.p2, t.p2 === "1" ? "on" : "off", t.p2 === "1" ? "ok" : "");
+  const absent = t.p2built === "0";
+  F.p2On.hidden = F.p2Off.hidden = F.p2Hint.hidden = absent;
+  F.p2Absent.hidden = !absent;
+  if (absent) badge(F.p2, "not in this build", "");
+  else if (t.p2 !== undefined) badge(F.p2, t.p2 === "1" ? "on" : "off", t.p2 === "1" ? "ok" : "");
   // roaming, as far as "trunk" tells it
   if (t.roam !== "1") {
     badge(F.roamState, "not the roaming channel");
@@ -492,7 +499,7 @@ async function setP2(on) {
   if (on && !(await confirmBox("Switch Phase 2 voice on?", "Phase 2 voice uses the AMBE+2 codec, parts of which may still be covered by patents held by Digital Voice Systems, Inc. in some countries. No license has been obtained. Switch it on only if that is acceptable where you are.", "Switch on"))) return;
   const r = await S.con.ask(`trunk p2 ${on ? "on" : "off"}`);
   if (r.reply.startsWith("ok")) badge(F.p2, r.reply.endsWith("1") ? "on" : "off", r.reply.endsWith("1") ? "ok" : "");
-  else toast(`Phase 2 voice: ${r.reply || "no answer"}`, "error");
+  else toast(`Phase 2 voice: ${r.reply.replace(/^err /, "") || "no answer"}`, /not in this build/.test(r.reply) ? "warn" : "error");
 }
 
 // ---------------------------------------------------------------- asking
